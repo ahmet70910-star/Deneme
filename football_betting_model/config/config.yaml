@@ -1,0 +1,28 @@
+leagues:
+  - ENG-Premier League
+  - ESP-La Liga
+  - GER-Bundesliga
+  - FRA-Ligue 1
+  - ITA-Serie A
+  - NED-Eredivisie
+seasons:
+  - '2024-25'
+adjustments:
+  home_advantage: 1.10
+  away_disadvantage: 0.95
+  form_weight: 0.15
+  defense_weight: 0.20
+thresholds:
+  alpha_threshold: 0.15
+  min_probability: 0.40
+  min_bookmaker_odds: 1.50
+  max_stake_percentage: 0.10
+  kelly_fraction: 0.25
+data_sources:
+  use_understat: true
+  use_fbref: true
+  use_football_data: true
+  cache_expiry_hours: 24
+bankroll:
+  initial: 1000
+  max_stake_per_bet: 100
