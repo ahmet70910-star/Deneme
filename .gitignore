@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+.build/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project data caches and large files
+football_betting_model/data/cache/
+football_betting_model/data/processed/*.parquet
+football_betting_model/data/processed/*.feather
+
+# Logs
+*.log
+
+# Local configs (if any)
+*.local.yaml
