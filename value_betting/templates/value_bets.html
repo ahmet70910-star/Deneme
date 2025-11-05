@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Football Value Bets Report</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 2rem;
+            background-color: #f7f9fc;
+            color: #1b1f24;
+        }
+        h1 {
+            margin-bottom: 0.2rem;
+        }
+        header p {
+            margin: 0.2rem 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+            background: #ffffff;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+        th, td {
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #e1e4e8;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        th {
+            background-color: #0f172a;
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+        }
+        tr:nth-child(even) {
+            background-color: #f1f5f9;
+        }
+        .edge-positive {
+            background-color: #dcfce7;
+            color: #166534;
+            font-weight: 600;
+        }
+        .edge-neutral {
+            background-color: #fefce8;
+            color: #92400e;
+        }
+        .edge-negative {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .kelly {
+            font-weight: 600;
+        }
+        .summary {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #ffffff;
+            border-left: 4px solid #0f172a;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Football Value Bets</h1>
+    <p>Reporting window: ±{{ window_days }} days</p>
+    <p>Generated at: {{ generated_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC</p>
+    <div class="summary">
+        <p><strong>Average best edge:</strong>
+            {% if average_edge is not none %}
+                {{ '{:.2%}'.format(average_edge) }}
+            {% else %}
+                N/A
+            {% endif %}
+        </p>
+        <p><strong>Average positive edge (all outcomes):</strong>
+            {% if positive_average is not none %}
+                {{ '{:.2%}'.format(positive_average) }}
+            {% else %}
+                N/A
+            {% endif %}
+        </p>
+    </div>
+</header>
+
+{% macro edge_class(value) -%}
+    {%- if value is none -%}
+        edge-neutral
+    {%- elif value > 0.02 -%}
+        edge-positive
+    {%- elif value < -0.02 -%}
+        edge-negative
+    {%- else -%}
+        edge-neutral
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro fmt_decimal(value, decimals=2) -%}
+    {%- if value is none -%}
+        N/A
+    {%- else -%}
+        {{ ('{0:.' ~ decimals ~ 'f}').format(value) }}
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro fmt_percent(value, decimals=2) -%}
+    {%- if value is none -%}
+        N/A
+    {%- else -%}
+        {{ ('{0:.' ~ decimals ~ '%}').format(value) }}
+    {%- endif -%}
+{%- endmacro %}
+
+<table>
+    <thead>
+    <tr>
+        <th>League</th>
+        <th>Date</th>
+        <th>Home</th>
+        <th>Away</th>
+        <th>&lambda; Home</th>
+        <th>&lambda; Away</th>
+        <th>P(Home)</th>
+        <th>P(Draw)</th>
+        <th>P(Away)</th>
+        <th>Fair Home</th>
+        <th>Fair Draw</th>
+        <th>Fair Away</th>
+        <th>Book Home</th>
+        <th>Book Draw</th>
+        <th>Book Away</th>
+        <th>Edge Home</th>
+        <th>Edge Draw</th>
+        <th>Edge Away</th>
+        <th>Best Pick</th>
+        <th>Best Edge</th>
+        <th>Kelly Stake</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+        <tr>
+            <td>{{ row.league }}</td>
+            <td>{{ row.match_dt.strftime('%Y-%m-%d %H:%M') if row.match_dt else 'N/A' }}</td>
+            <td>{{ row.home }}</td>
+            <td>{{ row.away }}</td>
+            <td>{{ fmt_decimal(row.lambda_home, 2) }}</td>
+            <td>{{ fmt_decimal(row.lambda_away, 2) }}</td>
+            <td>{{ fmt_percent(row.p_home) }}</td>
+            <td>{{ fmt_percent(row.p_draw) }}</td>
+            <td>{{ fmt_percent(row.p_away) }}</td>
+            <td>{{ fmt_decimal(row.fair_home, 2) }}</td>
+            <td>{{ fmt_decimal(row.fair_draw, 2) }}</td>
+            <td>{{ fmt_decimal(row.fair_away, 2) }}</td>
+            <td>{{ fmt_decimal(row.book_home, 2) }}</td>
+            <td>{{ fmt_decimal(row.book_draw, 2) }}</td>
+            <td>{{ fmt_decimal(row.book_away, 2) }}</td>
+            <td class="{{ edge_class(row.edge_home) }}">{{ fmt_percent(row.edge_home) }}</td>
+            <td class="{{ edge_class(row.edge_draw) }}">{{ fmt_percent(row.edge_draw) }}</td>
+            <td class="{{ edge_class(row.edge_away) }}">{{ fmt_percent(row.edge_away) }}</td>
+            <td>{{ row.best_selection_label }}</td>
+            <td class="{{ edge_class(row.best_edge) }}">{{ fmt_percent(row.best_edge) }}</td>
+            <td class="kelly">{{ fmt_percent(row.kelly_stake) }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</body>
+</html>
